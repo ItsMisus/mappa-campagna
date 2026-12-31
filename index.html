@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Particelle fino al mare, Barletta foglio 4</title>
+<meta name="description" content="Planimetria catastale di una fila di particelle a Barletta, foglio 4, dalla proprietà fino al mare. Si ingrandisce la mappa e si consulta l'elenco delle superfici.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Campagna"><meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#fff;color:#111;font:15px/1.4 system-ui,sans-serif}
+*{box-sizing:border-box}
+header{padding:14px 16px 8px}h1{font-size:20px;margin:0}p{margin:4px 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
+button{font:inherit;padding:6px 12px;border:1px solid #555;background:#fff;color:#111;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:#111;color:#fff}
+main{padding:0 16px 16px}
+</style></head><body>
+<header><h1>Barletta, foglio 4: dalla proprietà al mare</h1>
+<p><b style="color:#b71c1c">■ Rosso</b>: proprietà (3.295 m²) &nbsp; <b style="color:#1565c0">■ Blu</b>: particelle davanti, verso il mare</p></header>
+<nav><button data-v="m" aria-pressed="true">Planimetria</button><button data-v="t">Superfici</button></nav>
+<main>
+<section id="m"><p>Mappa catastale, nord in alto. <button id="mz">Ingrandisci</button></p><div style="overflow:auto;max-height:75vh;border:1px solid #999"><img id="mi" src="mappa.jpg" alt="Mappa catastale con le particelle evidenziate" style="width:100%;display:block"></div></section>
+<section id="t" hidden>
+<style>table{border-collapse:collapse;min-width:260px}td,th{border-bottom:1px solid #bbb;padding:6px 14px 6px 0;text-align:left}td+td,th+th{text-align:right}</style>
+<table><tr><th>Particella (proprietà)</th><th>Superficie</th></tr><tr><td>674</td><td>890 m²</td></tr><tr><td>675</td><td>805 m²</td></tr><tr><td>677</td><td>726 m²</td></tr><tr><td>679</td><td>626 m²</td></tr><tr><td>1622</td><td>188 m²</td></tr><tr><td>1306</td><td>60 m²</td></tr><tr><th>Totale</th><th>3.295 m²</th></tr></table>
+<p><b>Davanti, verso il mare:</b> 676, 678, 1307, 1308, 71, 72, 580, 583, 673, 1447, 1448, 841, 1505, 1506, 1491, 581, 584, 70, 582.</p>
+</section>
+<p style="font-size:13px;color:#333">Fonti: visura catastale (superfici) e cartografia catastale dell'Agenzia delle Entrate, consultata il 31/12/2026. Non è un rilievo né un documento ufficiale: i confini vanno verificati sul posto.</p>
+</main>
+<script>
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));['m','t'].forEach(i=>document.getElementById(i).hidden=i!==b.dataset.v)});
+document.getElementById('mz').onclick=e=>{const i=document.getElementById('mi'),z=i.style.width==='100%';i.style.width=z?'250%':'100%';e.target.textContent=z?'Riduci':'Ingrandisci'};
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body></html>
