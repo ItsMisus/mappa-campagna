@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#fff;color:#000;font:16px/1.45 -apple-system,system-ui,sans-serif}
+html,body{height:100%;overflow:hidden;background:#fff;color:#000;font:17px/1.45 -apple-system,system-ui,sans-serif}
 #app{height:100%;height:100dvh;max-width:720px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{padding:22px 20px 16px;animation:up .6s cubic-bezier(.2,.8,.2,1) both}
 #day{font-size:13px;color:#555;text-transform:capitalize}
@@ -18,17 +18,30 @@ main{flex:1;overflow:hidden;position:relative}
 #track{display:flex;width:200%;height:100%;transition:transform .45s cubic-bezier(.3,.8,.2,1)}
 section{width:50%;height:100%;padding:0 20px;display:flex;flex-direction:column;min-height:0;transition:opacity .35s,visibility .35s}
 section.off{opacity:0;visibility:hidden}
-.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin-bottom:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-bottom:10px}
 .legend i{display:inline-block;width:11px;height:11px;margin-right:6px;background:#000;border-radius:3px}
 .legend i.g{background:#969696}
 #view{flex:1;min-height:0;position:relative;overflow:hidden;border:1px solid #000;border-radius:18px;touch-action:none;cursor:grab}
 #mi{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;opacity:0;transition:opacity .6s;user-select:none;-webkit-user-drag:none}
 #mi.ok{opacity:1}
+#pin.go{transition:transform .5s cubic-bezier(.3,.8,.2,1),opacity .3s}
 #mi.go{transition:transform .5s cubic-bezier(.3,.8,.2,1),opacity .6s}
-.tools{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.tools{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:10px}
 button{font:inherit;color:inherit;background:#fff;border:1px solid #000;border-radius:99px;cursor:pointer;transition:transform .15s,background .25s,color .25s}
 button:active{transform:scale(.93)}
-.tools button{height:44px;min-width:44px;padding:0 14px;font-weight:600}
+.tools button{width:52px;height:52px;font-size:26px;font-weight:600;box-shadow:0 2px 10px #0002}
+.views{display:flex;gap:8px;margin-bottom:10px}
+.views button{flex:1;min-height:48px;font-weight:600}
+.views button[aria-pressed=true]{background:#000;color:#fff}
+#pin{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px;border:4px solid #000;border-radius:50%;box-shadow:0 0 0 3px #fff;pointer-events:none;opacity:0;transition:opacity .3s}
+#card{position:absolute;left:10px;top:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#000;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;transform:translateY(-140%);visibility:hidden;transition:transform .4s cubic-bezier(.3,.8,.2,1),visibility .4s}
+#card.on{transform:none;visibility:visible}#pin.on{opacity:1}
+#card button{width:44px;height:44px;flex:none;background:#000;color:#fff;border-color:#fff;font-size:22px}
+button.row,.chips button{width:100%;border:0;border-radius:0;text-align:left}
+button.row{border-bottom:1px solid #ddd;min-height:56px;align-items:center}
+button.row span:last-child::after{content:"  ›";color:#555}
+.chips button{width:auto;min-width:64px;min-height:48px;border:1px solid #000;border-radius:99px;text-align:center;font-size:17px}
+.hint{font-size:14px;color:#555;margin-bottom:8px}
 #list{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;padding-bottom:12px}
 .tot{font-size:clamp(44px,15vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1}
 .sub{color:#555;font-size:13px;margin:4px 0 14px}
@@ -36,13 +49,12 @@ button:active{transform:scale(.93)}
 .row b{font-weight:600}
 h2{font-size:17px;margin:24px 0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips span{border:1px solid #000;border-radius:99px;padding:5px 12px;font-size:14px}
 .note{font-size:12px;color:#555;margin-top:22px}
-.show .row,.show .chips span{animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*35ms)}
+.show .row,.show .chips button{animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*35ms)}
 nav{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:12px 20px 10px;border:1px solid #000;border-radius:99px;padding:4px}
 nav::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#000;border-radius:99px;transition:transform .45s cubic-bezier(.3,.8,.2,1)}
 nav.t::before{transform:translateX(100%)}
-nav button{position:relative;border:0;background:none;padding:11px 0;font-weight:600}
+nav button{position:relative;border:0;background:none;padding:14px 0;font-weight:600;font-size:18px}
 nav button[aria-pressed=true]{color:#fff}
 button:focus-visible{outline:2px solid #000;outline-offset:2px}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -55,14 +67,17 @@ button:focus-visible{outline:2px solid #000;outline-offset:2px}
 <main><div id="track">
 <section id="s0">
   <div class="legend"><span><i></i>La campagna</span><span><i class="g"></i>Davanti, verso il mare</span></div>
+  <div class="views"><button id="mine" aria-pressed="true">La campagna</button><button id="all" aria-pressed="false">Fino al mare</button></div>
   <div id="view"><img id="mi" src="mappa.jpg?v=4" alt="Mappa catastale, nord in alto">
-    <div class="tools"><button id="all">Tutto</button><button id="out" aria-label="Rimpicciolisci">−</button><button id="in" aria-label="Ingrandisci">+</button></div>
+    <div id="pin"></div><div id="card" role="status"><span id="info"></span><button id="close" aria-label="Chiudi">×</button></div>
+    <div class="tools"><button id="in" aria-label="Ingrandisci">+</button><button id="out" aria-label="Rimpicciolisci">−</button></div>
   </div>
 </section>
 <section id="s1" class="off">
   <div id="list">
     <div class="tot"><span id="tot">3.295</span> m²</div>
     <div class="sub">Superficie totale della campagna, foglio 4 di Barletta</div>
+    <p class="hint">Tocca una particella per vederla sulla mappa.</p>
     <div id="rows"></div>
     <h2>Davanti, verso il mare</h2>
     <div class="chips" id="chips"></div>
@@ -80,8 +95,9 @@ if(md==='1-1')g='Buon anno';else if(md==='12-25')g='Buon Natale';else if(md==='1
 $('hi').textContent=g+', Sergio';$('day').textContent=d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}
 greet();document.addEventListener('visibilitychange',()=>{if(!document.hidden)greet()});
 
-[['674',890],['675',805],['677',726],['679',626],['1622',188],['1306',60]].forEach(([n,s],i)=>$('rows').insertAdjacentHTML('beforeend',`<div class="row" style="--i:${i}"><span>Particella <b>${n}</b></span><span>${s} m²</span></div>`));
-'676 678 1307 1308 71 72 580 583 673 1447 1448 841 1505 1506 1491 581 584 70 582'.split(' ').forEach((n,i)=>$('chips').insertAdjacentHTML('beforeend',`<span style="--i:${6+i*.5}">${n}</span>`));
+const AREA={'674':890,'675':805,'677':726,'679':626,'1622':188,'1306':60},Q={"675":[406,2028],"677":[360,2106],"679":[366,2117],"1306":[654,1703],"674":[902,1382],"1622":[1163,1043],"676":[581,1820],"678":[593,1825],"673":[1267,908],"841":[1329,827],"1491":[1435,688],"70":[1677,377],"582":[1768,283],"1307":[670,1703],"71":[774,1569],"580":[931,1366],"1447":[1158,1070],"1505":[1379,786],"581":[1574,533],"1308":[681,1709],"72":[782,1580],"583":[944,1371],"1448":[1167,1081],"1506":[1390,795],"584":[1591,535]};
+Object.entries(AREA).sort((a,b)=>b[1]-a[1]).forEach(([n,m],i)=>$('rows').insertAdjacentHTML('beforeend',`<button class="row" data-n="${n}" style="--i:${i}"><span>Particella <b>${n}</b></span><span>${m} m²</span></button>`));
+'676 678 1307 1308 71 72 580 583 673 1447 1448 841 1505 1506 1491 581 584 70 582'.split(' ').forEach((n,i)=>$('chips').insertAdjacentHTML('beforeend',`<button data-n="${n}" style="--i:${6+i*.5}">${n}</button>`));
 
 const tabs=[...document.querySelectorAll('nav button')];
 function go(t){tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===t));document.querySelector('nav').classList.toggle('t',!!t);
@@ -92,26 +108,37 @@ tabs.forEach((b,i)=>b.onclick=()=>go(i));
 
 // mappa: trascina, pizzica, doppio tocco
 const view=$('view'),img=$('mi');let s=1,x=0,y=0,min=1,W,H;
-function apply(anim){const vw=view.clientWidth,vh=view.clientHeight,w=W*s,h=H*s;
+function apply(anim){pin.classList.toggle('go',!!anim);const vw=view.clientWidth,vh=view.clientHeight,w=W*s,h=H*s;
 x=w<=vw?(vw-w)/2:Math.min(0,Math.max(vw-w,x));y=h<=vh?(vh-h)/2:Math.min(0,Math.max(vh-h,y));
-img.classList.toggle('go',!!anim);img.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+img.classList.toggle('go',!!anim);img.style.transform=`translate(${x}px,${y}px) scale(${s})`;if(sel)pin.style.transform=`translate(${x+Q[sel][0]*s}px,${y+Q[sel][1]*s}px)`}
+function frame(x0,y0,x1,y1,anim){const vw=view.clientWidth,vh=view.clientHeight;s=Math.min(vw/(x1-x0),vh/(y1-y0));x=vw/2-(x0+x1)/2*s;y=vh/2-(y0+y1)/2*s;apply(anim)}
+let mode='mine';
+function show(m,anim){mode=m;$('mine').setAttribute('aria-pressed',m==='mine');$('all').setAttribute('aria-pressed',m==='all');if(!W||!view.clientWidth)return;
+m==='mine'?frame(60,960,1240,2180,anim):fit(anim)}
+function deselect(){sel=null;$('card').classList.remove('on');pin.classList.remove('on')}
+function select(n){sel=n;const mineP=n in AREA;$('info').innerHTML=`<b>Particella ${n}</b><br>${mineP?'La campagna, '+AREA[n]+' m²':'Davanti, verso il mare'}`;
+$('card').classList.add('on');pin.classList.add('on');$('mine').setAttribute('aria-pressed',false);$('all').setAttribute('aria-pressed',false);mode='';
+s=Math.max(min,.8);x=view.clientWidth/2-Q[n][0]*s;y=view.clientHeight/2-Q[n][1]*s;apply(true)}
+$('close').onclick=()=>{deselect();show('mine',true)};$('card').onpointerdown=e=>e.stopPropagation();
+$('list').onclick=e=>{const b=e.target.closest('[data-n]');if(b){go(0);select(b.dataset.n)}}
 function zoom(f,cx,cy,anim){const n=Math.min(Math.max(s*f,min),min*8),k=n/s;x=cx-(cx-x)*k;y=cy-(cy-y)*k;s=n;apply(anim)}
 const mid=()=>[view.clientWidth/2,view.clientHeight/2];
 function fit(anim){if(!W||!view.clientWidth)return;min=s=Math.min(view.clientWidth/W,view.clientHeight/H);x=y=0;apply(anim)}
-function ready(){W=img.naturalWidth;H=img.naturalHeight;img.style.width=W+'px';fit();img.classList.add('ok')}
+const pin=$('pin');let sel=null;
+function ready(){W=img.naturalWidth;H=img.naturalHeight;img.style.width=W+'px';fit();show('mine');img.classList.add('ok')}
 img.complete&&img.naturalWidth?ready():img.onload=ready;
-$('in').onclick=()=>zoom(1.6,...mid(),true);$('out').onclick=()=>zoom(1/1.6,...mid(),true);$('all').onclick=()=>fit(true);
+$('in').onclick=()=>zoom(1.6,...mid(),true);$('out').onclick=()=>zoom(1/1.6,...mid(),true);$('all').onclick=()=>{deselect();show('all',true)};$('mine').onclick=()=>{deselect();show('mine',true)};
 document.querySelector('.tools').onpointerdown=e=>e.stopPropagation();
-const P=new Map();let last=0,moved=0;
+const T=new Map();let last=0,moved=0;
 const at=e=>{const r=view.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);P.set(e.pointerId,at(e));moved=0};
-view.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const q=at(e);moved+=Math.hypot(q[0]-p[0],q[1]-p[1]);
-if(P.size===2){const o=[...P].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1])||1,d1=Math.hypot(q[0]-o[0],q[1]-o[1]);
-x+=(q[0]-p[0])/2;y+=(q[1]-p[1])/2;zoom(d1/d0,(q[0]+o[0])/2,(q[1]+o[1])/2)}else{x+=q[0]-p[0];y+=q[1]-p[1];apply()}P.set(e.pointerId,q)};
-view.onpointerup=e=>{P.delete(e.pointerId);if(moved<8&&!P.size){const t=Date.now();if(t-last<300){s>min*2.5?fit(true):zoom(2.5,...at(e),true);last=0}else last=t}};
-view.onpointercancel=e=>P.delete(e.pointerId);
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);T.set(e.pointerId,at(e));moved=0};
+view.onpointermove=e=>{const p=T.get(e.pointerId);if(!p)return;const q=at(e);moved+=Math.hypot(q[0]-p[0],q[1]-p[1]);
+if(T.size===2){const o=[...T].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1])||1,d1=Math.hypot(q[0]-o[0],q[1]-o[1]);
+x+=(q[0]-p[0])/2;y+=(q[1]-p[1])/2;zoom(d1/d0,(q[0]+o[0])/2,(q[1]+o[1])/2)}else{x+=q[0]-p[0];y+=q[1]-p[1];apply()}T.set(e.pointerId,q)};
+view.onpointerup=e=>{T.delete(e.pointerId);if(moved<8&&!T.size){const[cx,cy]=at(e);let best=null,d=34;for(const n in Q){const k=Math.hypot(x+Q[n][0]*s-cx,y+Q[n][1]*s-cy);if(k<d){d=k;best=n}}if(best&&s>.3){select(best);return}const t=Date.now();if(t-last<300){s>min*2.5?fit(true):zoom(2.5,...at(e),true);last=0}else last=t}};
+view.onpointercancel=e=>T.delete(e.pointerId);
 view.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,...at(e))},{passive:false});
-addEventListener('resize',()=>fit());
+addEventListener('resize',()=>{fit();sel?select(sel):show(mode||'mine')});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
