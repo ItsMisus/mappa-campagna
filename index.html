@@ -1,33 +1,118 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Appunti</title>
-<meta name="description" content="Planimetria catastale di una fila di particelle a Barletta, foglio 4, dalla proprietà fino al mare. Si ingrandisce la mappa e si consulta l'elenco delle superfici.">
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Appunti</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Appunti"><meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
-body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#fff;color:#111;font:15px/1.4 system-ui,sans-serif}
-*{box-sizing:border-box}
-header{padding:14px 16px 8px}h1{font-size:20px;margin:0}p{margin:4px 0}
-nav{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
-button{font:inherit;padding:6px 12px;border:1px solid #555;background:#fff;color:#111;border-radius:6px;cursor:pointer}
-button[aria-pressed=true]{background:#111;color:#fff}
-main{padding:0 16px 16px}
-</style></head><body>
-<header><h1>Barletta, foglio 4: dalla proprietà al mare</h1>
-<p><b style="color:#b71c1c">■ Rosso</b>: proprietà (3.295 m²) &nbsp; <b style="color:#1565c0">■ Blu</b>: particelle davanti, verso il mare</p></header>
-<nav><button data-v="m" aria-pressed="true">Planimetria</button><button data-v="t">Superfici</button></nav>
-<main>
-<section id="m"><p>Mappa catastale, nord in alto. <button id="mz">Ingrandisci</button></p><div style="overflow:auto;max-height:75vh;border:1px solid #999"><img id="mi" src="mappa.jpg" alt="Mappa catastale con le particelle evidenziate" style="width:100%;display:block"></div></section>
-<section id="t" hidden>
-<style>table{border-collapse:collapse;min-width:260px}td,th{border-bottom:1px solid #bbb;padding:6px 14px 6px 0;text-align:left}td+td,th+th{text-align:right}</style>
-<table><tr><th>Particella (proprietà)</th><th>Superficie</th></tr><tr><td>674</td><td>890 m²</td></tr><tr><td>675</td><td>805 m²</td></tr><tr><td>677</td><td>726 m²</td></tr><tr><td>679</td><td>626 m²</td></tr><tr><td>1622</td><td>188 m²</td></tr><tr><td>1306</td><td>60 m²</td></tr><tr><th>Totale</th><th>3.295 m²</th></tr></table>
-<p><b>Davanti, verso il mare:</b> 676, 678, 1307, 1308, 71, 72, 580, 583, 673, 1447, 1448, 841, 1505, 1506, 1491, 581, 584, 70, 582.</p>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#fff;color:#000;font:16px/1.45 -apple-system,system-ui,sans-serif}
+#app{height:100%;height:100dvh;max-width:720px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{padding:22px 20px 16px;animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+#day{font-size:13px;color:#555;text-transform:capitalize}
+h1{font-size:clamp(28px,8.5vw,40px);line-height:1.1;letter-spacing:-.03em;margin-top:4px}
+main{flex:1;overflow:hidden;position:relative}
+#track{display:flex;width:200%;height:100%;transition:transform .45s cubic-bezier(.3,.8,.2,1)}
+section{width:50%;height:100%;padding:0 20px;display:flex;flex-direction:column;min-height:0;transition:opacity .35s,visibility .35s}
+section.off{opacity:0;visibility:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin-bottom:10px}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;background:#000;border-radius:3px}
+.legend i.g{background:#969696}
+#view{flex:1;min-height:0;position:relative;overflow:hidden;border:1px solid #000;border-radius:18px;touch-action:none;cursor:grab}
+#mi{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;opacity:0;transition:opacity .6s;user-select:none;-webkit-user-drag:none}
+#mi.ok{opacity:1}
+#mi.go{transition:transform .5s cubic-bezier(.3,.8,.2,1),opacity .6s}
+.tools{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+button{font:inherit;color:inherit;background:#fff;border:1px solid #000;border-radius:99px;cursor:pointer;transition:transform .15s,background .25s,color .25s}
+button:active{transform:scale(.93)}
+.tools button{height:44px;min-width:44px;padding:0 14px;font-weight:600}
+#list{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+.tot{font-size:clamp(44px,15vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1}
+.sub{color:#555;font-size:13px;margin:4px 0 14px}
+.row{display:flex;justify-content:space-between;padding:14px 2px;border-bottom:1px solid #ddd;font-variant-numeric:tabular-nums}
+.row b{font-weight:600}
+h2{font-size:17px;margin:24px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1px solid #000;border-radius:99px;padding:5px 12px;font-size:14px}
+.note{font-size:12px;color:#555;margin-top:22px}
+.show .row,.show .chips span{animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*35ms)}
+nav{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:12px 20px 10px;border:1px solid #000;border-radius:99px;padding:4px}
+nav::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#000;border-radius:99px;transition:transform .45s cubic-bezier(.3,.8,.2,1)}
+nav.t::before{transform:translateX(100%)}
+nav button{position:relative;border:0;background:none;padding:11px 0;font-weight:600}
+nav button[aria-pressed=true]{color:#fff}
+button:focus-visible{outline:2px solid #000;outline-offset:2px}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div id="day"></div><h1 id="hi"></h1></header>
+<main><div id="track">
+<section id="s0">
+  <div class="legend"><span><i></i>La campagna</span><span><i class="g"></i>Davanti, verso il mare</span></div>
+  <div id="view"><img id="mi" src="mappa.jpg" alt="Mappa catastale, nord in alto">
+    <div class="tools"><button id="all">Tutto</button><button id="out" aria-label="Rimpicciolisci">−</button><button id="in" aria-label="Ingrandisci">+</button></div>
+  </div>
 </section>
-<p style="font-size:13px;color:#333">Fonti: visura catastale (superfici) e cartografia catastale dell'Agenzia delle Entrate, consultata il 31/12/2026. Non è un rilievo né un documento ufficiale: i confini vanno verificati sul posto.</p>
-</main>
+<section id="s1" class="off">
+  <div id="list">
+    <div class="tot"><span id="tot">3.295</span> m²</div>
+    <div class="sub">Superficie totale della campagna, foglio 4 di Barletta</div>
+    <div id="rows"></div>
+    <h2>Davanti, verso il mare</h2>
+    <div class="chips" id="chips"></div>
+    <p class="note">Fonti: visura catastale (superfici) e cartografia catastale dell'Agenzia delle Entrate, consultata il 31/12/2026. Mappa con nord in alto. Non è un rilievo né un documento ufficiale: i confini vanno verificati sul posto.</p>
+  </div>
+</section>
+</div></main>
+<nav><button aria-pressed="true">Mappa</button><button aria-pressed="false">Superfici</button></nav>
+</div>
 <script>
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));['m','t'].forEach(i=>document.getElementById(i).hidden=i!==b.dataset.v)});
-document.getElementById('mz').onclick=e=>{const i=document.getElementById('mi'),z=i.style.width==='100%';i.style.width=z?'250%':'100%';e.target.textContent=z?'Riduci':'Ingrandisci'};
+const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function greet(){const d=new Date(),h=d.getHours(),md=(d.getMonth()+1)+'-'+d.getDate();
+let g=h<5?'Buonanotte':h<12?'Buongiorno':h<18?'Buon pomeriggio':h<23?'Buonasera':'Buonanotte';
+if(md==='1-1')g='Buon anno';else if(md==='12-25')g='Buon Natale';else if(md==='12-31'&&h>=12)g='Buon ultimo dell\'anno';
+$('hi').textContent=g+', Sergio';$('day').textContent=d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}
+greet();document.addEventListener('visibilitychange',()=>{if(!document.hidden)greet()});
+
+[['674',890],['675',805],['677',726],['679',626],['1622',188],['1306',60]].forEach(([n,s],i)=>$('rows').insertAdjacentHTML('beforeend',`<div class="row" style="--i:${i}"><span>Particella <b>${n}</b></span><span>${s} m²</span></div>`));
+'676 678 1307 1308 71 72 580 583 673 1447 1448 841 1505 1506 1491 581 584 70 582'.split(' ').forEach((n,i)=>$('chips').insertAdjacentHTML('beforeend',`<span style="--i:${6+i*.5}">${n}</span>`));
+
+const tabs=[...document.querySelectorAll('nav button')];
+function go(t){tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===t));document.querySelector('nav').classList.toggle('t',!!t);
+$('track').style.transform=`translateX(${-50*t}%)`;$('s0').classList.toggle('off',!!t);$('s1').classList.toggle('off',!t);
+$('list').classList.remove('show');if(t){void $('list').offsetWidth;$('list').classList.add('show');count()}}
+function count(){if(calm)return;const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/900));$('tot').textContent=Math.round(3295*(1-Math.pow(1-k,3))).toLocaleString('it-IT',{useGrouping:'always'});if(k<1)requestAnimationFrame(f)})(t0)}
+tabs.forEach((b,i)=>b.onclick=()=>go(i));
+
+// mappa: trascina, pizzica, doppio tocco
+const view=$('view'),img=$('mi');let s=1,x=0,y=0,min=1,W,H;
+function apply(anim){const vw=view.clientWidth,vh=view.clientHeight,w=W*s,h=H*s;
+x=w<=vw?(vw-w)/2:Math.min(0,Math.max(vw-w,x));y=h<=vh?(vh-h)/2:Math.min(0,Math.max(vh-h,y));
+img.classList.toggle('go',!!anim);img.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+function zoom(f,cx,cy,anim){const n=Math.min(Math.max(s*f,min),min*8),k=n/s;x=cx-(cx-x)*k;y=cy-(cy-y)*k;s=n;apply(anim)}
+const mid=()=>[view.clientWidth/2,view.clientHeight/2];
+function fit(anim){if(!W||!view.clientWidth)return;min=s=Math.min(view.clientWidth/W,view.clientHeight/H);x=y=0;apply(anim)}
+function ready(){W=img.naturalWidth;H=img.naturalHeight;img.style.width=W+'px';fit();img.classList.add('ok')}
+img.complete&&img.naturalWidth?ready():img.onload=ready;
+$('in').onclick=()=>zoom(1.6,...mid(),true);$('out').onclick=()=>zoom(1/1.6,...mid(),true);$('all').onclick=()=>fit(true);
+document.querySelector('.tools').onpointerdown=e=>e.stopPropagation();
+const P=new Map();let last=0,moved=0;
+const at=e=>{const r=view.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);P.set(e.pointerId,at(e));moved=0};
+view.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const q=at(e);moved+=Math.hypot(q[0]-p[0],q[1]-p[1]);
+if(P.size===2){const o=[...P].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1])||1,d1=Math.hypot(q[0]-o[0],q[1]-o[1]);
+x+=(q[0]-p[0])/2;y+=(q[1]-p[1])/2;zoom(d1/d0,(q[0]+o[0])/2,(q[1]+o[1])/2)}else{x+=q[0]-p[0];y+=q[1]-p[1];apply()}P.set(e.pointerId,q)};
+view.onpointerup=e=>{P.delete(e.pointerId);if(moved<8&&!P.size){const t=Date.now();if(t-last<300){s>min*2.5?fit(true):zoom(2.5,...at(e),true);last=0}else last=t}};
+view.onpointercancel=e=>P.delete(e.pointerId);
+view.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,...at(e))},{passive:false});
+addEventListener('resize',()=>fit());
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script>
-<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
-</body></html>
+</body>
+</html>
